@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Орбита · Карта SE2</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 11C-5 21 12 15 19 10Q25 5 18 7"/></symbol>
+<symbol id="ship" viewBox="0 0 24 24"><path d="M12 2 22 21 12 16 2 21Z M12 8V16"/></symbol>
+<symbol id="asteroid" viewBox="0 0 24 24"><path d="M4 6 14 3 21 9 18 18 10 21 3 15ZM4 6 11 11 21 9M11 11 10 21"/></symbol>
+<symbol id="player" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1V5M12 19V23M1 12H5M19 12H23"/></symbol>
+<symbol id="building" viewBox="0 0 24 24"><path d="M3 21H21M6 21V8L12 3L18 8V21M10 21V16H14V21M10 10H14"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3H21V21H3ZM12 3V21M3 12H21"/></symbol>
+<symbol id="gps-pin" viewBox="0 0 24 24"><path d="M12 22C9 18 4 14 4 10A8 8 0 1 1 20 10C20 14 15 18 12 22Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H3V16H5"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M4 6H5M9 6H20M4 12H5M9 12H20M4 18H5M9 18H20"/></symbol>
+</svg>
+<header>
+<div class="brand"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="14"/><ellipse cx="22" cy="22" rx="22" ry="6" transform="rotate(-34 22 22)"/><circle cx="36" cy="7" r="3" fill="currentColor" stroke="none"/></svg>ОРБИТА</div>
+<div class="world"><small>SPACE ENGINEERS 2</small><b id="world">Загрузка…</b></div>
+<nav id="mode" aria-label="Проекция"><button data-mode="3D" class="on">3D</button><button data-mode="XY">XY</button><button data-mode="XZ">XZ</button><button data-mode="YZ">YZ</button></nav>
+<div id="live" role="status">Подключение</div>
+<button id="changeMode" type="button" aria-pressed="false" aria-label="Админский режим" hidden><span>Админ</span><i aria-hidden="true"></i></button>
+</header>
+<main>
+<canvas id="map" aria-label="Интерактивная карта мира"></canvas>
+<div id="workbar" role="group" aria-label="Рабочие пространства">
+<button id="deskObjects" title="Объекты (1)"><svg><use href="#list"/></svg></button>
+<button id="deskStars" title="Избранное (2)"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 .9-5 5 1.2 7-6.3-3.4-6.3 3.4 1.2-7-5-5 7-.9Z"/></svg></button>
+<i></i>
+<button id="openTools" title="Разведка (3)"><svg viewBox="0 0 24 24"><path d="m4 6 8-4 8 4 2 9-8 7-11-4-1-7Z M4 6l7 4 9-4M11 10l3 12M3 18l8-8"/></svg></button>
+<button id="deskRoute" title="Навигация (4)"><svg viewBox="0 0 24 24"><path d="M6 18h10a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h10M14 2l4 4-4 4"/><circle cx="4" cy="18" r="2"/></svg></button>
+<button id="deskRadar" title="Тактика (5)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5M4 12h3M12 17v3"/><circle cx="8" cy="6" r="1" fill="currentColor"/></svg></button>
+<i></i>
+<button id="openLog" title="Журнал разведки (J)" hidden><svg viewBox="0 0 24 24"><path d="M5 2h15v20H5zM9 2v20m3-14h5m-5 4h5M3 6h4M3 17h4"/></svg><span></span></button>
+<button id="openFleet" title="Флот (L)"><svg><use href="#ship"/></svg><span></span></button>
+<button id="openEconomy" title="Склад и логистика (K)"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7 5l10 5"/></svg></button>
+<i></i>
+<button id="deskSettings" title="Настройки (,)"><svg viewBox="0 0 24 24"><path d="M2 6h5m4 0h11M2 12h12m4 0h4M2 18h3m4 0h13"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg></button>
+</div>
+<aside id="deskPane" hidden>
+<div class="title"><h2 id="deskTitle"></h2><button id="deskClose" class="close" title="Закрыть">×</button></div>
+<div id="favoriteRows" hidden></div>
+<div id="deskOptions" hidden>
+<label>Язык карты<select id="language"></select></label>
+<small>При смене языка карта перезагрузится.</small>
+<label>Ширина панелей<select id="panelWidth"><option value="normal">Стандартная</option><option value="slim">Узкая</option><option value="wide">Широкая</option></select></label>
+<label><input type="checkbox" id="rememberDesk" checked>Запоминать открытую панель</label>
+<label><input type="checkbox" id="showHint" checked>Подсказки на карте</label>
+<label><input id="gravityOn" type="checkbox">Зоны гравитации планет</label>
+<label><input id="linkMode" type="checkbox" checked disabled aria-describedby="linkNote">Требовать радиосвязь</label>
+<small id="linkNote"></small>
+<div class="section">Горячие клавиши</div><div id="shortcutRows"></div>
+</div>
+</aside>
+<div id="mapMenu" role="menu" hidden></div>
+<button id="dangerBadge" hidden></button>
+<aside id="catalog">
+<div class="title"><h2>Объекты</h2><span id="count"></span><button class="close" id="hide" title="Свернуть каталог">×</button></div>
+<button id="manageGrids" hidden>Администрирование <span>›</span></button>
+<label><svg><use href="#search"/></svg><input id="query" type="search" placeholder="Имя, тег или заметка" autocomplete="off"></label>
+<div id="filters"></div>
+<div class="pair"><select id="scope" aria-label="Тип объекта">
+<option value="all">Все объекты</option><option value="ship">Только корабли</option><option value="building">Только здания</option><option value="structures">Все конструкции</option><option value="asteroid">Только астероиды</option><option value="planet">Только планеты</option><option value="gps">Только мои GPS</option></select><button id="tune" aria-expanded="false">Фильтры</button></div>
+<div id="settings" hidden>
+<div class="pair"><label for="tagFilter">Тег</label><select id="tagFilter"><option value="all">Все теги</option></select></div>
+<div class="pair"><label for="stageFilter">Разведка</label><select id="stageFilter"><option value="all">Все статусы</option></select></div>
+<div class="pair"><label for="history">Астероиды</label><select id="history"><option value="all">С историей</option><option value="live">Только текущие</option><option value="past">Только история</option></select></div>
+<div class="pair"><label for="ore">Руда</label><select id="ore" title="Количество астероидов до группировки"><option value="all">Все астероиды</option></select></div>
+<div class="drawRange"><label for="hideOreBelow">Скрыть до, м³</label><input id="hideOreBelow" type="number" min="0" step="any" required value="300" aria-label="Скрывать участки руды до указанного объёма включительно"><small>На участок руды, включительно · 0 — показать все</small></div>
+<div class="pair"><label for="gpsMode">Мои GPS</label><select id="gpsMode"><option value="all">Все</option><option value="visible">Только видимые</option></select></div>
+<div class="pair"><label for="motion">Движение</label><select id="motion"><option value="all">Любое</option><option value="yes">В движении</option><option value="no">Без движения</option></select></div>
+<div class="pair"><label for="armed">Оружие</label><select id="armed"><option value="all">Любое</option><option value="yes">С оружием</option><option value="no">Без оружия</option></select></div>
+<div class="pair"><label for="loot">Груз</label><select id="loot"><option value="all">Любой</option><option value="yes">С лутом</option><option value="no">Без лута</option></select></div>
+<div class="pair"><label for="relation">Отношение</label><select id="relation"><option value="all">Любое</option><option value="hostile">Враждебные</option><option value="own">Свои</option><option value="ally">Союзные</option><option value="neutral">Нейтральные</option></select></div>
+<div class="legend"><span class="hostile">● Враг</span><span class="own">● Свой</span><span class="ally">● Союзник</span><span class="neutral">● Нейтр.</span></div>
+<button id="reset">Сбросить фильтры</button>
+</div>
+<div class="pair grouping"><label><input type="checkbox" id="grouping" checked>Группировка</label><label title="Максимальное расстояние между соседними объектами"><input type="number" min="1" max="1000000" step="1" id="meters" value="1000" aria-label="Расстояние в метрах"> м</label></div>
+<div class="drawRange">
+<label for="renderKm">Прорисовка, км</label><input id="renderKm" type="number" min="0" step="any" value="500" required>
+<small id="renderHint">От игрока · 0 — без ограничения</small>
+</div>
+<details id="ranges" hidden>
+<summary>Сканирование <span id="rangeLabel"></span></summary>
+<p id="modeNote"></p>
+<form id="rangeForm">
+<div class="pair"><label for="scanKm">Скан руд, км</label><input type="number" id="scanKm" min="0" max="10000" step="0.001" required></div>
+<div class="pair"><label for="discoverKm">Обнаружение, км</label><input type="number" id="discoverKm" min="0" max="10000" step="0.001" required></div>
+<p id="scanHint">Расстояние от игрока. Ноль отключает скан или снимает предел обнаружения. История сохраняется.</p>
+<button type="submit">Применить</button>
+</form>
+</details>
+<div id="survey" hidden></div>
+<button id="scanner" hidden title="Показать анализируемый астероид">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 20 4"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>
+<span><small>Сейчас в работе</small><strong></strong></span><b></b><i></i></button>
+<div class="note" id="pending" hidden></div>
+<div id="objects"></div><div id="missing" hidden></div>
+</aside>
+<button class="tile" id="show" title="Открыть каталог" hidden><svg><use href="#list"/></svg></button>
+<button class="tile" id="toolsMini" title="Разведка и навигация"><svg><use href="#player"/></svg></button>
+<aside id="tools" aria-label="Разведка и навигация" hidden>
+<div class="title"><button id="toCatalog">‹ Объекты</button><button class="close" id="foldTools" title="Свернуть панель">×</button></div>
+<div id="toolTabs"><button data-tool="heat">Разведка</button><button data-tool="mines">Добыча</button><button data-tool="tactical">Тактика</button><button data-tool="measure">Линейка</button><button data-tool="route">Маршрут</button><button data-tool="track">След</button></div>
+<section id="mines" hidden>
+<label><input type="checkbox" id="coverage">Исследованные области</label>
+<div class="note" id="explored"></div>
+<div class="section">Руды для поиска</div><div id="miningOres"></div>
+<div class="note" id="oreHint"></div>
+<label>Мин. объём, м³<input type="number" id="minVolume" min="0" step="any" value="0" required></label>
+<label>До глубины, м<input type="number" id="maxDepth" min="0" placeholder="Любая" step="any"></label>
+<div class="toolRow"><button id="findVein">Ближайшие</button><button id="planMine">Путь добычи</button></div>
+<div class="note">По всему архиву. Объём оценён по пробам, для старых замеров — по габаритам зон. Глубина измерена до центра. Точность зависит от шага скана.</div>
+<div id="mineList" role="status"></div>
+</section>
+<section id="tactical" hidden>
+<label><input id="networkOn" type="checkbox">Покрытие радаров</label>
+<div id="networkLegend" hidden>
+<div class="note" id="networkCount"></div>
+<div class="note">Зелёный круг — доступный радар. Бирюзовый — личный обзор, 1 км.</div>
+</div>
+<label><input id="weaponsOn" type="checkbox">Дальность оружия</label>
+<label><input id="radarOn" type="checkbox">Детекторы руды</label>
+<label><input id="contactsOn" type="checkbox" checked>Последние контакты и прогноз</label>
+<label><input id="ewOn" type="checkbox">Заметность под РЭБ</label>
+<div class="note" id="ewLegend" hidden>Модель встречного активного радара 50 км. Сиреневый пунктир — излучение, красный круг — захват. Только для вашей техники.</div>
+<label><input id="areasOn" type="checkbox" checked>Участки с рудой</label>
+<details id="guard"><summary>Охрана и оповещения</summary>
+<label><input id="guardOn" type="checkbox" checked>Показывать зоны</label>
+<label><input id="alertsOn" type="checkbox" checked>Всплывающие сообщения</label>
+<div class="note">Сфера вокруг выбранной точки. Положение фиксируется при создании.</div>
+<select id="guardCenter" aria-label="Центр охраны"><option value="target">Выбранный объект</option><option value="player">Моя позиция</option><option value="camera">Центр карты</option></select>
+<label>Радиус, км<input id="guardRadius" type="number" min="0.01" max="10000" step="any" value="5" required></label>
+<select id="guardType" aria-label="Контакты для оповещения"><option value="all">Все посторонние</option><option value="hostile">Враждебные</option><option value="unknown">Неизвестные</option><option value="ship">Корабли</option><option value="building">Станции</option></select>
+<button id="guardAdd">Создать зону</button><div id="guardList"></div>
+<div class="note">Оценка покрытия по 48 точкам границы для крупных целей. Прогноз не вызывает тревогу. Оповещения действуют при открытой карте.</div>
+<div class="section">События</div><div id="guardEvents"></div>
+</details>
+<label><input id="collisionOn" type="checkbox" checked>Прогноз столкновений</label>
+<label>Прогноз, с<input type="number" id="dangerTime" min="1" max="600" value="60"></label>
+<label>Враг ближе, км<input type="number" id="threatKm" min="0" max="10000" step="any" value="5"></label>
+<div id="threats"></div>
+<div class="section">Сравнение конструкций</div>
+<div id="comparisonNote" class="note">В обычном режиме можно сравнивать только свои конструкции.</div>
+<select aria-label="Первая конструкция" id="leftGrid"></select><select aria-label="Вторая конструкция" id="rightGrid"></select>
+<div id="versus"></div>
+<div class="note">Балл показывает готовность оружия по числу установок, работе, заряду и дальности. Броня и урон не учитываются. Прогноз использует габаритные сферы и постоянную скорость.</div>
+<div class="section">Потерянные контакты</div><div id="lostContacts"></div>
+</section>
+<section id="heat">
+<div class="drawRange">
+<label for="heatKm">Прорисовка, км</label><input id="heatKm" type="number" min="0" step="any" value="500" required>
+<small id="heatHint">От игрока · 0 — без ограничения</small>
+</div>
+<label><input type="checkbox" id="heatOn">Тепловая карта</label>
+<select id="mineral" aria-label="Полезное ископаемое"><option value="">Все руды</option></select>
+<select id="metric" aria-label="Вес на тепловой карте"><option value="volume">Объём руды, м³</option><option value="signals">Число астероидов с сигналом</option></select>
+<div id="heatKey"><span>Меньше</span><i></i><span>Больше</span></div>
+<div class="note">Цвет зависит от суммы находок рядом на экране. Шкала сохраняется при повороте камеры.</div>
+<div id="totals"></div>
+<div class="note">Учитываются фильтры каталога. Устаревшие замеры исключены. Объёмы приблизительны.</div>
+<select id="ranking" aria-label="Порядок находок"><option value="rich">Сначала богатые</option><option value="near">Сначала ближайшие</option></select>
+<div id="prospects"></div>
+</section>
+<section id="route" hidden>
+<label>Плановая скорость, м/с<input type="number" id="cruise" value="100" min="0.1" max="100000" step="any"></label>
+<label><input id="useForces" type="checkbox" checked>Учитывать массу и тягу</label>
+<label><input id="brakeOn" type="checkbox">Показать тормозной путь</label>
+<label><input id="autoLeg" type="checkbox">Автопереход к следующей точке</label>
+<label>Радиус прибытия, м<input id="arrivalRadius" type="number" min="1" max="100000" step="any" value="100"></label>
+<div class="note" id="flightNote"></div>
+<div id="plan"></div>
+<div id="pursuit"></div>
+<div class="toolRow"><button id="advance">Пройти этап</button><button id="nearest">По близости</button></div>
+</section>
+<section id="measure" hidden>
+<div class="note">Измерение в пространстве между центрами объектов или точками. Координаты фиксируются при клике.</div>
+<button id="fromMe">+ Моя позиция</button><div id="reading"></div>
+</section>
+<section id="points" hidden>
+<div class="toolRow"><button id="capture">Выбирать на карте</button><button id="frame">Весь путь</button></div>
+<div class="note" id="snap" hidden>Клик по объекту или залежи задаёт точку. В пустоте — точка в плоскости вида через центр карты. Esc завершает выбор.</div>
+<div id="legs"></div>
+<div class="toolRow"><button id="undoPoint">Убрать последнюю</button><button id="erase">Очистить</button></div>
+</section>
+<section id="track" hidden>
+<label><input type="checkbox" id="trailOn">История траектории</label>
+<select id="minutes" aria-label="Период истории"><option value="1">1 минута</option><option value="5">5 минут</option><option value="10" selected>10 минут</option></select>
+<label><input type="checkbox" id="predictOn">Прогноз движения</label>
+<select id="horizon" aria-label="Горизонт прогноза"><option value="10">10 секунд</option><option value="30" selected>30 секунд</option><option value="60">1 минута</option><option value="300">5 минут</option></select>
+<div id="tracks"></div>
+<div class="note">Сплошная линия — пройденный путь, пунктир — движение с прежней скоростью и курсом. История доступна, пока открыта карта. Выберите корабль для сравнения.</div>
+<button id="clearTracks">Сбросить историю</button>
+</section>
+</aside>
+<button id="stopCapture" hidden>Завершить выбор</button>
+<aside id="info" hidden>
+<div class="title"><div id="kind"></div><button id="favorite" hidden>☆</button><button class="close" id="close" title="Закрыть">×</button></div>
+<button id="back" hidden>← Вся группа</button><h1 id="name"></h1><div id="distance"></div>
+<div class="actions"><button id="gps"><svg><use href="#copy"/></svg><span>Копировать GPS</span></button>
+<button id="zoom" title="Приблизить объект"><svg><use href="#fit"/></svg></button></div>
+<button id="makeGps" hidden>+ Добавить маркер в игру</button>
+<div class="toolRow" id="pointActions"><button id="addRoute">+ В маршрут</button><button id="addMeasure">+ На линейку</button></div>
+<div id="coords"></div><div id="details"></div>
+</aside>
+<div class="controls">
+<button id="home" title="К игроку (Пробел)"><svg><use href="#player"/></svg></button>
+<button id="all" title="Показать все объекты (F)"><svg><use href="#fit"/></svg></button>
+<button id="plus" title="Приблизить">+</button><button id="minus" title="Отдалить">−</button>
+</div>
+<div id="hint"></div>
+<div id="notice" hidden role="status"></div>
+<dialog id="manual"><h2>Строка GPS</h2><p>Выделите строку и нажмите Ctrl+C</p><input readonly><button>Закрыть</button></dialog>
+<dialog id="book" aria-labelledby="bookTitle">
+<div class="title"><h2 id="bookTitle">Журнал разведки</h2><button class="close" title="Закрыть">×</button></div>
+<div id="bookBody"></div><div id="bookError" role="alert"></div>
+</dialog>
+<dialog id="fleet" aria-labelledby="fleetTitle">
+<div class="title"><h2 id="fleetTitle">Флот</h2><button class="close" title="Закрыть">×</button></div>
+<div id="fleetTabs"><button data-tab="ships">Наблюдение</button><button data-tab="log">События</button><button data-tab="rules">Пороги</button><button data-tab="custom">Правила</button></div>
+<div id="fleetList"></div>
+<form id="customAlerts" hidden>
+ <label>Условие<select id="whenAlert">
+  <option value="energy">Заряд ≤ %</option><option value="ice">Лёд ≤ кг</option>
+  <option value="dock">Стыковка</option><option value="enemy">Враг в зоне охраны</option>
+ </select></label>
+ <label>Объект<select id="whereAlert" required></select></label>
+ <label id="limitLabel">Порог<input id="limitAlert" type="number" min="0" max="100" step="any" required value="15"></label>
+ <label>Текст уведомления<input id="sayAlert" maxlength="140" required autocomplete="off"></label>
+ <div class="note" id="customHint"></div>
+ <button class="primary" type="submit">Добавить правило</button>
+ <div id="savedAlerts"></div>
+</form>
+<form id="fleetRules" hidden>
+<div id="thresholds"></div>
+<div class="note">Предупреждение срабатывает при снижении до порога. Ноль отключает уровень. Повторное оповещение после восстановления запаса.</div>
+<label>Враждебные контакты, км<input type="number" name="enemy" min="0" max="1000" step="0.1" required></label>
+<label><input type="checkbox" name="pilot">Следить за управляемым кораблём</label>
+<label><input type="checkbox" name="events">Повреждения, потеря блоков, разрыв связи с конструкциями и тяга</label>
+<label><input type="checkbox" name="sound">Звуковой сигнал</label>
+<label><input type="checkbox" name="notify">Уведомления браузера</label>
+<div id="ruleError" role="alert"></div><button class="primary" type="submit">Сохранить настройки</button>
+</form>
+</dialog>
+<dialog id="economy" aria-labelledby="ecoTitle">
+<div class="title"><h2 id="ecoTitle">Склад и логистика</h2><button class="close" aria-label="Закрыть">×</button></div>
+<div id="ecoStatus" role="status"></div>
+<div id="ecoTabs"><button data-page="stock">Запасы</button><button data-page="bins">Контейнеры</button><button data-page="build">Чертежи</button><button data-page="flow">За час</button></div>
+<div id="ecoFilter"><input type="search" id="ecoFind" aria-label="Поиск по складу" placeholder="Предмет, контейнер или корабль"><select id="ecoShip" aria-label="Конструкция"></select></div>
+<div id="ecoBody"></div>
+</dialog>
+<dialog id="operations" aria-labelledby="opsTitle">
+<div class="title"><h2 id="opsTitle">Администрирование</h2><button class="close" aria-label="Закрыть">×</button></div>
+<select id="opKind" aria-label="Операция">
+<option value="restore">Ремонт без достройки</option><option value="finish">Ремонт и достройка</option>
+<option value="charge">Зарядить батареи</option><option value="refuel">Заправить водородные баки</option>
+<option value="oxygen">Заправить кислородные баки</option>
+<option value="pilot">Телепортировать игрока</option><option value="jump">Переместить корабль со стыковками</option>
+<option value="cleanup">Удалить космический мусор</option>
+<option value="removeShip">Удалить корабль</option></select>
+<div id="opRemove" class="note" hidden>Один корабль без экипажа и стыковок на любой дистанции. Корабль и весь груз будут удалены безвозвратно.</div>
+<div id="opMove"><select id="opPoint" aria-label="Источник координат"></select>
+<div class="opLine"><input type="number" id="opX" step="any" required placeholder="X, м"><input type="number" id="opY" step="any" required placeholder="Y, м"><input type="number" id="opZ" step="any" required placeholder="Z, м"></div>
+<div class="note">Укажите свободную точку в метрах. Скорость сохраняется. Экипаж должен сидеть в креслах. Объекты за пределами загруженного мира могут оставаться невидимыми.</div></div>
+<div id="opTrash"><div class="opLine"><label>До блоков<input type="number" id="opBlocks" min="1" max="100" value="10"></label><label>В пределах, км<input id="opKm" type="number" min="0.001" max="10000000" step="any" value="10"></label></div>
+<div class="note">Только свободные конструкции без владельца, функциональных блоков и инвентарей. Удаление необратимо.</div>
+<button id="opOwned">Выбрать корабль вручную</button></div>
+<div id="opPick"><div class="opLine"><input id="opFind" type="search" placeholder="Название или номер"><button id="opAll">Выбрать видимые</button><button id="opNone">Сбросить</button></div>
+<div id="opList"></div><div id="opCount"></div></div>
+<div id="opResult" role="status"></div>
+<button id="opCheck">Предпросмотр</button><button id="opConfirm" hidden>Подтвердить</button>
+</dialog>
+<dialog id="admin" aria-labelledby="adminTitle">
+<div class="title"><h2 id="adminTitle"></h2><button class="close" aria-label="Закрыть">×</button></div>
+<div id="adminTarget"></div>
+<div id="adminPanel"></div>
+<div id="adminResult" role="status"></div>
+<div class="actions"><button id="adminReload">Обновить</button><button id="adminApply" class="primary" disabled>Применить</button></div>
+</dialog>
+<dialog id="aerial" aria-labelledby="aerialTitle">
+ <div class="title"><h2 id="aerialTitle">Антенны и радар</h2><button class="close" aria-label="Закрыть">×</button></div>
+ <div id="aerialShip"></div>
+ <label class="aField">Антенна<select id="aerialBlock"></select></label>
+ <div id="aerialRead" aria-live="polite"></div>
+ <div id="aerialControls" hidden>
+ <label class="aField">Режим радара<select id="aerialMode">
+  <option value="radio">только антенна</option><option value="passive">пассивный радар</option>
+  <option value="active">активный радар</option><option value="jam">РЭБ</option>
+ </select></label>
+ <p class="note" id="aerialHint"></p>
+ <div id="aerialRange"><label for="aerialKm">Дальность радара <b id="aerialRadius"></b></label>
+  <input type="range" min="1" step="1" id="aerialKm"><div class="line"><span>1 км</span><span id="aerialMax"></span></div></div>
+ <label class="aBroadcast"><input type="checkbox" id="aerialBroadcast" checked>Включить вещание</label>
+ <div class="note" id="aerialWarning"></div>
+ <div id="aerialEstimate" class="line"></div>
+ <div class="note">Настройки сохраняются на этом компьютере отдельно для каждой антенны и мира.</div>
+ <div id="aerialResult" role="status"></div>
+ <div class="actions"><button id="aerialReset">Штатный режим</button><button id="aerialApply" class="primary">Применить</button></div>
+ </div>
+</dialog>
+<dialog id="layout" aria-labelledby="layoutTitle">
+ <header class="schematicBar"><strong id="layoutTitle"></strong><span id="layoutStamp"></span>
+  <button id="layoutReload">Обновить</button><button class="close" aria-label="Закрыть">×</button>
+ </header>
+ <div class="schematicView">
+  <section id="layoutScene">
+   <canvas id="shipCanvas" aria-label="Схема конструкции"></canvas>
+   <div id="layoutStatus" role="status"></div>
+   <div id="layoutViews"><button data-face="3D">3D</button><button data-face="XY">XY</button><button data-face="XZ">XZ</button><button data-face="YZ">YZ</button><button id="layoutFit">Вписать</button></div>
+   <div id="layoutHelp">Вращение мышью · Shift для сдвига · Колесо для масштаба · Щелчок по блоку</div>
+  </section>
+  <div id="layoutControls">
+   <div id="layoutCount"></div>
+   <div class="section">Режим просмотра</div>
+   <div id="layoutTabs"><button data-layer="hull">Корпус</button><button data-layer="health">Повреждения</button><button data-layer="net">Конвейеры</button><button data-layer="cargo">Груз</button></div>
+   <select id="layoutItem" aria-label="Найти груз" hidden></select>
+   <label id="paintRow"><input type="checkbox" id="layoutPaint"> Показывать окраску блоков</label>
+   <div id="layoutLegend"></div>
+   <label id="isolateRow"><input type="checkbox" id="layoutIsolate" checked> Только выделенные блоки</label>
+   <div class="section">Сечение · ячейка 25 см</div>
+   <div class="sliceLine">
+    <select id="sliceAxis" aria-label="Ось сечения"><option value="1">Y</option><option value="0">X</option><option value="2">Z</option></select>
+    <select id="sliceMode" aria-label="Слои"><option value="all">Все слои</option><option value="single">Один слой</option><option value="low">До сечения</option><option value="high">От сечения</option></select>
+   </div>
+   <div class="sliceLine"><button id="slicePrev" aria-label="Предыдущий слой">−</button><input id="sliceAt" type="range" aria-label="Положение сечения"><button id="sliceNext" aria-label="Следующий слой">+</button></div>
+   <div id="sliceValue"></div>
+   <div class="section">Блок</div>
+   <div id="layoutPicked"></div><div id="layoutMatches"></div>
+  </div>
+ </div>
+</dialog>
+</main>
+<script src="words.js"></script><script src="locale.js"></script><script src="desk.js"></script><script src="aerial.js"></script><script src="veins.js"></script>
+<script src="journal.js"></script><script src="fleet.js"></script><script src="admin.js"></script><script src="expedition.js"></script><script src="economy.js"></script><script src="frontier.js"></script><script src="operations.js"></script><script src="layout.js"></script><script src="map.js"></script></body></html>

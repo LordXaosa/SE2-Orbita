@@ -1,0 +1,25 @@
+name: Orbita release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'LordXaosa/SE2-Orbita' && github.actor == github.repository_owner
+    runs-on: [self-hosted, Windows, X64, se2]
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test against the installed game
+        run: ./Release.ps1 -Tag $env:GITHUB_REF_NAME
+      - name: Stage only verified release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME ../Orbita-SE2.zip ../se2-orbita.zip ../SHA256SUMS.txt --verify-tag --draft --generate-notes --repo $env:GITHUB_REPOSITORY
