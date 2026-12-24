@@ -45,6 +45,8 @@ Döndürmek için fareyle sürükleyin, kaydırmak için Shift tuşunu basılı 
 
 Anten terminalinden modu ve menzili ayarlayın. Pasif radar enerji tasarrufu sağlar, aktif radar küçük hedefleri algılar. Elektronik harp görünürlüğü azaltır. Uzak bir üs sessizse gücü, yayını ve size ulaşan telsiz bağlantılarını kontrol edin. Kaybolan hedeflerin bilinen son konumu gösterilir.
 
+Silahlar ve ganimet oyuncunun 1 km çevresinde belirlenir. Aktif radar bunları ayrıca antenin çevresinde ayarlanan menzilin yarısına kadar belirler. Bu yarıçap en az 1 km’dir. 10 km menzile ayarlanan aktif radar, antenden 5 km uzaklığa kadar hedefleri tanımlar. Pasif radar tanımlama menzilini artırmaz.
+
 - Yalnızca anten · Pasif radar · Aktif radar · Elektronik harp
 - Yayını etkinleştir
 - **Yönetici** → **Ayarlar** → **Radyo bağlantısı gerektir**

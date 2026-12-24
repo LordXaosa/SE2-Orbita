@@ -64,7 +64,8 @@ internal sealed class ContactLog {
     internal void Record(Body b,Sighting raw,Sighting received,RadioLinks links){
         if(b.Track==null||raw==null)return;
         if(b.Kind=="asteroid"&&!links.Enabled)return;
-        var copy=b with {Gps=null,Id=0,Antennas=null,Radar=null,Contact=null,Piloted=false,Armed=received?.Close==true?b.Armed:null,Loot=received?.Close==true?b.Loot:null};
+        var copy=b with {Gps=null,Id=0,Antennas=null,Radar=null,Contact=null,Piloted=false,
+            Armed=received?.Identified==true?b.Armed:null,Loot=received?.Identified==true?b.Loot:null};
         if(links.Enabled)foreach(var key in raw.Sources){
             if(key=="personal"||links.Uplink.Contains(key)||!links.Owner.TryGetValue(key,out var grid)||!grids.TryGetValue(grid,out var post))continue;
             int id=post;

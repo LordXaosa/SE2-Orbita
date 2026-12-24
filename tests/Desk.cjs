@@ -46,6 +46,15 @@ const root=path.resolve(__dirname,'../src/web');
   }
  }
  assert.deepEqual([...absent],[]);
+ const invalid=await page.evaluate(()=> {
+  const {translations,names}=orbitaWords,source=Object.keys(translations['en-US']);
+  return Object.keys(names).filter(code=>{
+   if(code==='ru-RU')return false;
+   const table=translations[code];
+   return !table||Object.keys(table).length!==source.length||source.some(key=>!table[key]?.trim())
+  })
+ });
+ assert.deepEqual(invalid,[]);
  const choose=async code=>{
   if(!await page.isVisible('#language'))await page.click('#deskSettings');
   await Promise.all([page.waitForEvent('load'),page.selectOption('#language',code)]);
@@ -105,6 +114,8 @@ const root=path.resolve(__dirname,'../src/web');
  await page.keyboard.press('5');assert.equal(await page.isDisabled('#linkMode'),true);
  assert.equal(await page.isChecked('#gravityOn'),true);
  const locales=await page.evaluate(()=>Object.keys(orbitaWords.names));
+ frame.bodies.push({id:311,kind:'building',name:'Prospector Base',x:1568.5,y:0,z:0,radius:14,
+  relation:'neutral',blocks:420,armed:null,loot:null,contact:{time:Date.now(),sources:['a'],close:false,identified:false}});
  for(const code of [...locales,'auto']){
   await choose(code);
   const want=code==='auto'?'de-DE':code;
@@ -112,6 +123,35 @@ const root=path.resolve(__dirname,'../src/web');
   assert.equal(await page.evaluate(()=>bodies.find(b=>b.id===6).name),'Aquila №1');
   assert.equal(await page.innerText('#live'),await page.evaluate(()=>loc('Локальный мир')));
   assert.equal(await page.isVisible('#tactical'),true);
+  const contact=await page.evaluate(()=>{
+   const b=bodies.find(x=>x.id===311);
+   select(b);
+   const root=$('#details'),hint=loc('Оружие и лут видны в пределах 1 км от игрока. У активного радара радиус распознавания равен половине заданной дальности, но не меньше 1 км от антенны.');
+   const row=key=>[...root.querySelectorAll('.line')].find(n=>n.firstElementChild.textContent===loc(key));
+   const result={
+    unknown:['Оружие','Лут'].every(key=>row(key)?.lastElementChild.textContent===loc('Неизвестно')),
+    adjacent:row('Лут')?.nextElementSibling?.textContent===hint,
+    count:[...root.querySelectorAll('.note')].filter(n=>n.textContent===hint).length
+   };
+   b.contact.identified=true;
+   showInfo();
+   result.incomplete=root.textContent.includes(hint);
+   b.armed=false;b.loot=true;
+   showInfo();
+   result.active=row('Оружие')?.lastElementChild.textContent===loc('Нет')&&row('Лут')?.lastElementChild.textContent===loc('Есть');
+   b.armed=b.loot=null;b.contact.identified=false;
+   showInfo();
+   result.lost=root.textContent.includes(hint)&&row('Лут')?.lastElementChild.textContent===loc('Неизвестно');
+   b.contact.close=b.contact.identified=true;
+   showInfo();
+   result.near=root.textContent.includes(hint);
+   b.contact.close=b.contact.identified=false;
+   select(null);
+   return result
+  });
+  assert.deepEqual(contact,{unknown:true,adjacent:true,count:1,incomplete:false,active:true,lost:true,near:false},want);
+  if(want==='en-US')assert.deepEqual(await page.evaluate(()=>['Разведан','Нет питания','Лут','Тяга'].map(k=>loc(k))),
+   ['Surveyed','No power','Loot','Thrust']);
   if(want!=='ru-RU'&&want!=='uk-UA')assert.doesNotMatch(await page.innerText('#tactical'),/[а-яё]/i);
   await page.click('#deskSettings');
   assert.equal(await page.innerText('#deskTitle'),await page.evaluate(()=>loc('Настройки')));

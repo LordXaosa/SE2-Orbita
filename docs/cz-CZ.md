@@ -45,6 +45,8 @@ Přibližte zapnutý detektor rud k asteroidu. Výběrem asteroidu upřednostní
 
 Režim a dosah nastavte v terminálu antény. Pasivní radar šetří energii, aktivní odhalí menší cíle. Elektronický boj snižuje viditelnost. Pokud vzdálená základna nevysílá, ověřte napájení, vysílání a cestu signálu k hráči. Ztracené kontakty ukazují poslední známou polohu.
 
+Zbraně a kořist lze rozpoznat do 1 km od hráče. Aktivní radar je také rozpozná do poloviny nastaveného dosahu od antény, nejméně však do 1 km. Při dosahu 10 km rozpozná aktivní radar cíle do 5 km od antény. Pasivní radar dosah rozpoznání nezvyšuje.
+
 - Pouze anténa · Pasivní radar · Aktivní radar · Elektronický boj
 - Zapnout vysílání
 - **Správce** → **Nastavení** → **Vyžadovat rádiové spojení**

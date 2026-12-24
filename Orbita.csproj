@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <LangVersion>12</LangVersion>
-    <Version>1.23.0</Version>
+    <Version>1.23.2</Version>
     <EnableDefaultItems>false</EnableDefaultItems>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>

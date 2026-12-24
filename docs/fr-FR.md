@@ -45,6 +45,8 @@ Approchez un détecteur de minerai alimenté de l’astéroïde. Sélectionnez c
 
 Réglez le mode et la portée dans le terminal de l’antenne. Le radar passif économise l’énergie, le radar actif repère les petites cibles. La guerre électronique réduit la visibilité. Si un poste distant reste muet, vérifiez son alimentation, son émission et les relais. Un contact perdu indique la dernière position connue.
 
+Les armes et le butin sont identifiables à 1 km ou moins du joueur. Le radar actif les identifie aussi autour de l’antenne dans un rayon égal à la moitié de la portée réglée, avec un minimum de 1 km. Un radar actif réglé sur 10 km identifie les cibles jusqu’à 5 km de l’antenne. Le radar passif n’étend pas la portée d’identification.
+
 - Antenne seule · Radar passif · Radar actif · Guerre électronique
 - Activer la diffusion
 - **Admin** → **Paramètres** → **Exiger une liaison radio**

@@ -47,7 +47,7 @@ function Write-OrbitaArchive([string]$Name,[hashtable]$Entries){
 $loader=@{'Orbita.dll'="$root/se2-orbita/Orbita.dll";'plugin.json'="$root/se2-orbita/plugin.json"}
 $entries=@{'Demo.html'="$out/Demo.html"}
 foreach($file in $loader.Keys){$entries['Orbita/se2-orbita/'+$file]=$loader[$file]}
-foreach($file in 'Build.ps1','Install.ps1','Package.ps1','Test.ps1','Release.ps1','README.md','Orbita.csproj','tests/demo.json','.github/workflows/release.yml'){
+foreach($file in 'Build.ps1','Install.ps1','Package.ps1','Test.ps1','Release.ps1','README.md','CHANGELOG.md','Orbita.csproj','tests/demo.json','.github/workflows/release.yml'){
     $entries["Orbita/$file"]="$root/$file"
 }
 foreach($pattern in 'docs/*.md','src/*.cs','src/web/*.css','src/web/*.js','src/web/*.html','tests/*.cs','tests/*.cjs'){

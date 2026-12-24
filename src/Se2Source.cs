@@ -397,7 +397,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
                     if(!admin)contacts.Record(body,raw,sight,links);
                     if(!admin&&sight==null&&!body.Piloted)return;
                     body=body with {Contact=sight};
-                    if(!admin&&sight?.Close!=true)body=body with {Armed=null,Loot=null};
+                    if(!admin&&sight?.Identified!=true)body=body with {Armed=null,Loot=null};
                 }
             }
             list.Add(body);

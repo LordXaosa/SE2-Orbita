@@ -49,10 +49,19 @@ internal sealed record AntennaView(string Key,string Name,string Cell,AntennaSet
     public AntennaSweep Sweep {get;init;}
     public bool Emitting=>Ready&&(Settings.Mode is "active" or "jam"||BroadcastMeters>0);
     internal bool Scanning=>Ready&&Settings.Mode is "active" or "passive";
-    internal bool Detects(double x,double y,double z,double size,double noise=0){
+    internal bool Detects(double x,double y,double z,double size,double noise=0)=>
+        Detects(x,y,z,size,noise,out _);
+    internal bool Detects(double x,double y,double z,double size,double noise,out bool identifies){
+        identifies=false;
         if(!Scanning)return false;
-        double radius=Spectrum.Range(Settings.Km*1000d,Settings.Mode=="active",size,noise);
-        return (X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z)<=radius*radius;
+        bool active=Settings.Mode=="active";
+        double metres=Settings.Km*1000d;
+        double radius=Spectrum.Range(metres,active,size,noise);
+        double d2=(X-x)*(X-x)+(Y-y)*(Y-y)+(Z-z)*(Z-z);
+        bool detected=d2<=radius*radius;
+        double limit=Math.Max(RadarNetwork.Personal,metres/2);
+        identifies=detected&&active&&d2<=limit*limit;
+        return detected;
     }
 }
 internal sealed record AntennaSweep(int Total,long Time);

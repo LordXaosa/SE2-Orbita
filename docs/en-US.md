@@ -45,6 +45,8 @@ Bring a powered ore detector close to the asteroid. Select it to prioritize reac
 
 Set mode and range in your antenna's game terminal. Passive radar saves power. Active radar detects smaller targets. Electronic warfare reduces visibility. For a silent outpost check power, broadcasting and the antenna path to your position. Lost contacts show the last known position.
 
+Weapons and loot are identified within 1 km of the player. Active radar also identifies them within half its configured range from the antenna, with a minimum radius of 1 km. At a range of 10 km, active radar identifies targets up to 5 km from the antenna. Passive radar does not extend identification range.
+
 - Antenna only · Passive radar · Active radar · Electronic warfare
 - Enable broadcasting
 - **Admin** → **Settings** → **Require radio link**

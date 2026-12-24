@@ -657,6 +657,36 @@ class Runner{
   if(!Inside(0,16)||Inside(8,16)||Inside(0,14))throw new Exception("Cell clipping");
   Console.WriteLine("Contacts: game clock, identity, TTL, tags, delayed reports, hidden gear, cell clipping OK");
  }
+ static void CheckIdentification(Orbita.AntennaView sample,Orbita.AntennaView passiveSample){
+  var receiver=new Orbita.Receiver();
+  Orbita.Sighting Contact(Orbita.AntennaView antenna,double offset,double playerDistance,double noise=0){
+    receiver.Begin(1,10000,new(){{1,[antenna]}},_=>1,null,true,antenna.X+offset-playerDistance,0,0,1);
+    return receiver.Receive(receiver.Radar.Observe(311,antenna.X+offset,0,0,100,playerDistance,noise));
+  }
+  var active=sample with {Key="active",X=15000};
+  var passive=active with {Settings=passiveSample.Settings};
+  if(Contact(active,1547,1568.5) is not {Close:false,Identified:true}||
+     Contact(active,5000,20000) is not {Close:false,Identified:true}||
+     Contact(active,5000.01,20000) is not {Identified:false}||
+     Contact(active,5488.4,1568.5) is not {Identified:false}||
+     Contact(active,6000,1000) is not {Close:true,Identified:true}||
+     Contact(passive,1,1001) is not {Identified:false}||
+     Contact(passive,8000,1000) is not {Identified:true}||
+     Contact(active with {Settings=new("active",1,false)},1000,20000) is not {Identified:true}||
+     Contact(active with {Settings=new("active",5,false)},2500,20000) is not {Identified:true}||
+     Contact(active with {Settings=new("active",5,false)},2501,20000) is not {Identified:false}||
+     Contact(active,4000,20000,1)!=null||Contact(active with {Ready=false},1,20000)!=null)
+     throw new Exception("Personal and active radar identification ranges");
+  // A disconnected active post must not upgrade a passive or distant report.
+  Orbita.Sighting Mixed(bool linked){
+    receiver.Begin(1,20000,new(){{1,[passive with {Key="near"}]},{2,[active with {BroadcastMeters=linked?20000:0}]},
+      {3,[active with {Key="far",X=9000}]}},_=>1,null,true,0,0,0,1);
+    return receiver.Receive(receiver.Radar.Observe(311,15500,0,0,100,15500));
+  }
+  if(Mixed(false) is not {Identified:false,Sources.Length:2}||Mixed(true) is not {Identified:true,Sources.Length:3}||
+     Mixed(false) is not {Identified:false})throw new Exception("Identification relay isolation");
+  Console.WriteLine("Identification: Prospector Base, half range, minimum, personal, passive, power, jamming and mixed uplinks OK");
+ }
  static void CheckRadioPair(Assembly asm){
   var sample=new Orbita.AntennaView("","A","",new("active",10,false),10,15,250,250,235,10000,"",true,null,0,0,0);
   var passiveSample=sample with {Settings=new("passive",10,false)};
@@ -684,6 +714,7 @@ class Runner{
   radar.Begin(0,null);
   if(radar.Observe(3,1,2,3,100,1001)!=null||radar.Observe(0,0,0,0,0,1000)?.Close!=true)
       throw new Exception("Personal range");
+  CheckIdentification(sample,passiveSample);
   var east=sample with {Key="east",X=30000};
   var west=passiveSample with {Key="west",X=20000};
   radar.Begin(10000,new(){{1,[east]},{2,[west]}});

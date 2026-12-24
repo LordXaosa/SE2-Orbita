@@ -42,7 +42,9 @@ internal sealed class RadioLinks {
     internal Sighting Deliver(Sighting hit){
         if(hit==null||!Enabled)return hit;
         var keys=hit.Sources.Where(k=>k=="personal"||Uplink.Contains(k)).ToArray();
-        return keys.Length==0?null:hit with {Sources=keys};
+        if(keys.Length==0)return null;
+        if(keys.Length==hit.Sources.Length)return hit;
+        return hit with {Sources=keys,Identifiers=hit.Identifiers?.FindAll(Uplink.Contains)};
     }
 }
 

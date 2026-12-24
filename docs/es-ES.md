@@ -45,6 +45,8 @@ Acerca un detector de minerales encendido al asteroide. Selecciona el asteroide 
 
 Ajusta el modo y el alcance desde el terminal de la antena. El radar pasivo ahorra energía y el activo detecta objetivos pequeños. La guerra electrónica reduce la visibilidad. Si un puesto no informa, revisa la alimentación, la emisión y los enlaces hasta tu posición. Los contactos perdidos muestran la última posición conocida.
 
+Las armas y el botín se identifican a 1 km o menos del jugador. El radar activo también los identifica alrededor de la antena en un radio igual a la mitad del alcance configurado, con un mínimo de 1 km. Con un alcance de 10 km, el radar activo identifica objetivos hasta a 5 km de la antena. El radar pasivo no amplía el alcance de identificación.
+
 - Solo antena · Radar pasivo · Radar activo · Guerra electrónica
 - Activar transmisión
 - **Admin** → **Ajustes** → **Exigir enlace de radio**

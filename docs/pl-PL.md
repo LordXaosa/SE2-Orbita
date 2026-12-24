@@ -45,6 +45,8 @@ Zbliż zasilany wykrywacz rud do asteroidy. Wybierz ją, aby nadać priorytet ob
 
 Ustaw tryb i zasięg w terminalu anteny. Radar pasywny oszczędza energię, a aktywny wykrywa małe cele. Walka elektroniczna utrudnia wykrycie. Jeśli placówka milczy, sprawdź zasilanie, nadawanie i połączenia radiowe z graczem. Utracone kontakty pokazują ostatnią znaną pozycję.
 
+Broń i łupy można rozpoznać w promieniu 1 km od gracza. Aktywny radar rozpoznaje je też wokół anteny w promieniu równym połowie ustawionego zasięgu, ale nie mniejszym niż 1 km. Przy zasięgu 10 km aktywny radar rozpoznaje cele do 5 km od anteny. Pasywny radar nie zwiększa zasięgu rozpoznania.
+
 - Tylko antena · Radar pasywny · Radar aktywny · Walka elektroniczna
 - Włącz nadawanie
 - **Admin** → **Ustawienia** → **Wymagaj łączności radiowej**

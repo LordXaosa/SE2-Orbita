@@ -45,6 +45,8 @@ Avvicina un rilevatore di minerali alimentato all’asteroide. Seleziona l’ast
 
 Regola modalità e portata dal terminale dell’antenna. Il radar passivo consuma meno, quello attivo rileva bersagli piccoli. La guerra elettronica riduce la visibilità. Se un avamposto non comunica, verifica alimentazione, trasmissione e collegamenti radio. I contatti persi indicano l’ultima posizione nota.
 
+Armi e bottino sono identificabili entro 1 km dal giocatore. Il radar attivo li identifica anche intorno all’antenna entro metà della portata impostata, con un raggio minimo di 1 km. Con una portata di 10 km, il radar attivo identifica i bersagli fino a 5 km dall’antenna. Il radar passivo non estende il raggio di identificazione.
+
 - Solo antenna · Radar passivo · Radar attivo · Guerra elettronica
 - Attiva trasmissione
 - **Admin** → **Impostazioni** → **Richiedi collegamento radio**

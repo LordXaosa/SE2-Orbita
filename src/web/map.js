@@ -9,6 +9,7 @@ const ownGrid=b=>isGrid(b)&&(b.piloted||b.relation==='own');
 const adminActive=()=>!!(data.mode?.allowed&&data.mode.admin);
 const profileKey=s=>s.worldKey&&((s.mode?.allowed&&s.mode.admin?'admin.':'radar.')+s.worldKey);
 const canInspect=b=>!!b&&!b.echo&&isGrid(b)&&!b.members&&(b.relation==='own'||adminActive());
+const identified=b=>b.contact?.identified??b.contact?.close;
 // SE2 exposes moons and planets through the same VoxelPlanetComponent.
 const landmark=b=>b.kind==='planet'||ownGrid(b)||b.members?.some(ownGrid);
 const tint=b=>b.kind==='planet'?planetStyle(b).rim:b.piloted?'#ffffff':b.lastSeen?'#a9bdd8':colors[b.relation]||colors[b.kind];
@@ -478,7 +479,7 @@ function filter(){
  if(follow){let tracked=(follow<0?visible:bodies).find(b=>b.id===follow);if(tracked)center=pos(tracked);else follow=0}
  $('#count').textContent=visible.length===found.length?found.length:visible.length+' / '+found.length;
  $('#count').title=loc('Строки каталога / объекты после фильтрации');
- const pending=catalog.filter(b=>isGrid(b)&&(canInspect(b)||b.contact?.close)&&(b.armed==null||b.loot==null)).length;
+ const pending=catalog.filter(b=>isGrid(b)&&(canInspect(b)||identified(b))&&(b.armed==null||b.loot==null)).length;
  const messages=[];
  scanPanel();
  $('#survey').hidden=!data.limits&&!data.scanTotal;
@@ -830,10 +831,12 @@ function showInfo(){
  function summary(){
   section(loc('Конструкция'));
   line(loc('Номер на карте'),'№'+b.id);
-  if(b.relation)box.append(el('div',relations[b.relation]+loc(' объект'),b.relation));
+  if(b.relation)box.append(el('div',relations[b.relation],b.relation));
   line(loc('Скорость'),b.speed==null?'—':fmt(b.speed,2)+loc(' м/с'));
   line(loc('Оружие'),b.armed==null?loc('Неизвестно'):b.armed?loc('Есть'):loc('Нет'));
   line(loc('Лут'),b.loot==null?loc('Неизвестно'):b.loot?loc('Есть'):loc('Нет'));
+  if(!canInspect(b)&&!b.echo&&identified(b)===false&&(b.armed==null||b.loot==null))
+   note(loc('Оружие и лут видны в пределах 1 км от игрока. У активного радара радиус распознавания равен половине заданной дальности, но не меньше 1 км от антенны.'));
   line(loc('Блоки'),fmt(b.blocks,0));
   if(b.size&&!d?.systems)line(loc('Д × Ш × В'),[b.size.z,b.size.x,b.size.y].map(n=>fmt(n,2)).join(' × ')+loc(' м'))
  }

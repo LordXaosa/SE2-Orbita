@@ -445,7 +445,6 @@ const frontier=(()=>{
    const labels=b.contact.sources.map(k=>k==='personal'?loc('Личный обзор'):k==='detector'?loc('Детектор руды'):stations.get(k)?.name||loc('Радар'));
    box.append(el('div',loc('Обнаружение · ')+new Date(b.contact.time).toLocaleTimeString(languages.culture),'section'));
    for(const label of labels)box.append(note(label));
-   if(isGrid(b)&&!canInspect(b)&&!b.contact.close)box.append(note(loc('Для опознания оружия и груза приблизьтесь на 1 км.')))
   }
   const loss=depletion(b);
   if(loss!==null)box.append(note(loc('Выработка с первого замера · ≈ ')+fmt(loss)+' %'+(depleted(b)?loc(' · Истощён'):'')));
