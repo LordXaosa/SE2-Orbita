@@ -1,3 +1,13 @@
+# Orbita 1.23.3
+
+## Lost contacts
+
+- Select a lost ship to see its projected position. The dashed circle appears only if the ship had power and was moving at least 0.1 m/s when last seen.
+- Grids with five blocks or fewer remain visible while detected. They no longer leave markers when contact is lost. Older records for these fragments are cleared when the archive loads.
+- Removing the last block or triggering a grid explosion clears the marker and any queued reports for that grid. Losing radio contact with a larger grid still preserves its last known position.
+
+Updated the player guides in all 13 supported languages.
+
 # Orbita 1.23.2
 
 ## Radar identification

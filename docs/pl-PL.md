@@ -47,6 +47,8 @@ Ustaw tryb i zasięg w terminalu anteny. Radar pasywny oszczędza energię, a ak
 
 Broń i łupy można rozpoznać w promieniu 1 km od gracza. Aktywny radar rozpoznaje je też wokół anteny w promieniu równym połowie ustawionego zasięgu, ale nie mniejszym niż 1 km. Przy zasięgu 10 km aktywny radar rozpoznaje cele do 5 km od anteny. Pasywny radar nie zwiększa zasięgu rozpoznania.
 
+Wybierz utracony statek, aby zobaczyć jego przewidywaną pozycję. Przerywany okrąg pojawia się tylko wtedy, gdy przy ostatnim kontakcie statek miał zasilanie i poruszał się z prędkością co najmniej 0,1 m/s. Konstrukcje z maksymalnie pięciu bloków nie są zapisywane po utracie kontaktu. Potwierdzenie zniszczenia usuwa znacznik.
+
 - Tylko antena · Radar pasywny · Radar aktywny · Walka elektroniczna
 - Włącz nadawanie
 - **Admin** → **Ustawienia** → **Wymagaj łączności radiowej**

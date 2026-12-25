@@ -111,19 +111,23 @@ const frontier=(()=>{
   }
   if(guards.length||$('#guard').open)guardStatus()
  }
+ function movingEcho(b){
+  return b?.echo?.forecast===true&&!b.members&&b.kind!=='building'&&norm(vector(b))>=.1&&(b.speed==null||b.speed>=.1)
+ }
  function overlays(ring){
   if(on('guardOn')){
    for(const g of guards)ring(g,g.radius,'#76d6ff','#56b0ea0a',g.name);
    for(const q of gaps){const p=project(pos(q));if(p)circle(p.x,p.y,2,'#ffb868')}
   }
-  if(on('contactsOn'))for(const b of lost){
-   if(!b.echo||!inRange(b)||b.kind==='building')continue;
+  const b=on('contactsOn')&&selected?current():null;
+  if(movingEcho(b)&&inRange(b)){
    const dt=b.echo.ageMs/1000,v=vector(b),t=Math.min(dt,1800);
    const estimate=point(pos(b).map((p,i)=>p+v[i]*t)),p=project(pos(b)),q=project(pos(estimate));
-   if(!p||!q)continue;
-   c.setLineDash([4,5]);path([[p.x,p.y],[q.x,q.y]],'#ffd486aa');
-   ring(estimate,Math.max(10,dt*(2+.2*norm(v))),'#ffd48670','#ffd48609',activeId(b)?loc('Прогноз'):'');
-   c.setLineDash([])
+   if(p&&q){
+    c.setLineDash([4,5]);path([[p.x,p.y],[q.x,q.y]],'#ffd486aa');
+    ring(estimate,Math.max(10,dt*(2+.2*norm(v))),'#ffd48670','#ffd48609',loc('Прогноз'));
+    c.setLineDash([])
+   }
   }
   areas()
  }
@@ -173,7 +177,7 @@ const frontier=(()=>{
   for(const id of cfg)$('#'+id).checked=prefs?.layers?.[id]??$('#'+id).defaultChecked;
   $('#threatKm').value=prefs?.distance??5;$('#dangerTime').value=prefs?.seconds??60;
   for(const zone of saved?.zones||[])known.set(zone.key,zone);
-  for(const b of saved?.contacts||[])contacts.set(b.key,b)
+  if(data.gameMs==null)for(const b of saved?.contacts||[])if(b.blocks>5)contacts.set(b.key,b)
  }
  function explored(){
   const radius=adminActive()?data.limits?.scanMeters:0;
@@ -357,12 +361,13 @@ const frontier=(()=>{
    }
    const key=session+'/'+b.id;
    live.add(key);
-   if(connected&&data.gameMs==null)contacts.set(key,{key,...point(pos(b)),name:b.name,time:now});
+   if(b.blocks<=5)contacts.delete(key);
+   else if(connected&&data.gameMs==null)contacts.set(key,{key,...point(pos(b)),name:b.name,blocks:b.blocks,time:now});
    if(enemy>0&&player&&dist(b)<=enemy)seen.push(b)
   }
   for(const [k,b] of contacts)if(now-b.time>3600000)contacts.delete(k);
   while(contacts.size>500)contacts.delete(contacts.keys().next().value);
-  lost=data.gameMs!=null&&!adminActive()?bodies.filter(b=>b.echo).sort((a,b)=>a.echo.ageMs-b.echo.ageMs):[...contacts.values()].filter(b=>!live.has(b.key)).sort((a,b)=>b.time-a.time);
+  lost=data.gameMs!=null?bodies.filter(b=>b.echo).sort((a,b)=>a.echo.ageMs-b.echo.ageMs):[...contacts.values()].filter(b=>!live.has(b.key)).sort((a,b)=>b.time-a.time);
   if(player&&connected&&on('collisionOn')&&danger>0&&danger<=600){
    const hull=b=>canInspect(b)&&b.radar?.hull||(b.size?Math.hypot(b.size.x,b.size.y,b.size.z)/2:b.radius||1);
    const v=vector(player),size=hull(player);
@@ -506,7 +511,7 @@ const frontier=(()=>{
     c.setLineDash([])
    }
   }
-  if(on('contactsOn'))for(const b of lost){
+  if(data.gameMs==null&&on('contactsOn'))for(const b of lost){
    if(b.echo)continue;
    const p=project(pos(b));if(!p)continue;
    c.strokeStyle=c.fillStyle='#f28d85';c.setLineDash([3,3]);circle(p.x,p.y,9,null,c.strokeStyle);c.setLineDash([]);
@@ -533,5 +538,5 @@ const frontier=(()=>{
   $('#dangerBadge').onclick=()=>expedition.tactical();
   window.addEventListener('pagehide',save)
  }
- return {init,paint,card,update,refresh,travel,depleted,depletion,prospects,optimal,leg,impact,brake,acceleration,advance,zones:()=>guards}
+ return {init,paint,card,update,refresh,travel,depleted,depletion,prospects,optimal,leg,impact,brake,acceleration,advance,movingEcho,zones:()=>guards}
 })();

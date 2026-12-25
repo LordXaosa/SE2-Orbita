@@ -47,6 +47,8 @@ Regola modalità e portata dal terminale dell’antenna. Il radar passivo consum
 
 Armi e bottino sono identificabili entro 1 km dal giocatore. Il radar attivo li identifica anche intorno all’antenna entro metà della portata impostata, con un raggio minimo di 1 km. Con una portata di 10 km, il radar attivo identifica i bersagli fino a 5 km dall’antenna. Il radar passivo non estende il raggio di identificazione.
 
+Seleziona una nave persa per vederne la posizione stimata. Il cerchio tratteggiato appare solo se all’ultimo contatto la nave era alimentata e si muoveva ad almeno 0,1 m/s. Le strutture di cinque blocchi o meno non vengono conservate dopo la perdita del contatto. La conferma della distruzione rimuove il segnalino.
+
 - Solo antenna · Radar passivo · Radar attivo · Guerra elettronica
 - Attiva trasmissione
 - **Admin** → **Impostazioni** → **Richiedi collegamento radio**

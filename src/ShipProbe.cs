@@ -27,6 +27,11 @@ internal sealed class ShipProbe {
     static readonly Guid Ice=new("6ae64849-8c10-4341-88da-dbe385cbb3bb");
     static readonly StringId Power=StringId.Get("ResourceElectricity"),H2=StringId.Get("ResourceHydrogen"),
         O2=StringId.Get("ResourceOxygen");
+    internal static bool Powered(CubeGridComponent grid){
+        if(!grid.GridIsTurnedOn)return false;
+        return grid.Entity.TryGet<ResourceDistributorComponent>()?.TryGetResourceStats(Power) is {} stats&&
+            (stats.AvailableResources>0||stats.ConsumedResources>0);
+    }
     sealed class Tanks {
         int count;
         double stored,max,flow;

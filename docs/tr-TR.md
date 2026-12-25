@@ -47,6 +47,8 @@ Anten terminalinden modu ve menzili ayarlayın. Pasif radar enerji tasarrufu sa�
 
 Silahlar ve ganimet oyuncunun 1 km çevresinde belirlenir. Aktif radar bunları ayrıca antenin çevresinde ayarlanan menzilin yarısına kadar belirler. Bu yarıçap en az 1 km’dir. 10 km menzile ayarlanan aktif radar, antenden 5 km uzaklığa kadar hedefleri tanımlar. Pasif radar tanımlama menzilini artırmaz.
 
+Tahmini konumunu görmek için teması kaybedilen gemiyi seçin. Kesikli çember yalnızca son temasta geminin elektriği varsa ve hızı en az 0,1 m/sn ise görünür. Beş veya daha az bloktan oluşan yapılar temas kaybından sonra kaydedilmez. Yapının yok edildiği doğrulandığında işareti kaldırılır.
+
 - Yalnızca anten · Pasif radar · Aktif radar · Elektronik harp
 - Yayını etkinleştir
 - **Yönetici** → **Ayarlar** → **Radyo bağlantısı gerektir**

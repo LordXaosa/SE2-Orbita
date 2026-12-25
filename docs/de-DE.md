@@ -47,6 +47,8 @@ Modus und Reichweite im Antennenterminal einstellen. Passives Radar spart Strom,
 
 Waffen und Beute sind im Umkreis von 1 km um den Spieler erkennbar. Aktives Radar erkennt sie zusätzlich bis zur halben eingestellten Reichweite ab der Antenne, mindestens jedoch 1 km weit. Bei 10 km Reichweite erkennt aktives Radar die Ausrüstung bis zu 5 km von der Antenne entfernt. Passives Radar erhöht die Erkennungsreichweite nicht.
 
+Wähle ein verlorenes Schiff aus, um seine geschätzte Position zu sehen. Der gestrichelte Kreis erscheint nur, wenn das Schiff beim letzten Kontakt Strom hatte und sich mit mindestens 0,1 m/s bewegte. Konstruktionen mit höchstens fünf Blöcken werden bei Kontaktverlust nicht gespeichert. Bei bestätigter Zerstörung verschwindet die Markierung.
+
 - Nur Antenne · Passives Radar · Aktives Radar · Elektronische Kampfführung
 - Senden aktivieren
 - **Admin** → **Einstellungen** → **Funkverbindung voraussetzen**

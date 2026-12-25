@@ -805,7 +805,7 @@ try{
   window.scenario=(n,x,lost=false)=>{
    const me={id:1,name:'Пилот',kind:'player',x:0,y:0,z:0};
    const contact={id:lost?260:26,track:'gridid:80',key:'gridid:80',kind:'ship',relation:'hostile',name:'Зонд',x,y:0,z:0,blocks:6,speed:10,velocity:{x:-10,y:0,z:0}};
-   if(lost)Object.assign(contact,{echo:{ageMs:120000,sources:['Пост'],pinned:false},source:'contact',lastSeen:Date.now()-120000});
+   if(lost)Object.assign(contact,{echo:{ageMs:120000,sources:['Пост'],pinned:false,forecast:true},source:'contact',lastSeen:Date.now()-120000});
    apply({...data,worldKey:'protection',sessionKey:'fly',gameMs:n*1000,time:Date.now()+n*1000,bodies:[me,contact],detail:null})
   };
   scenario(1,8000);expedition.tactical()
@@ -820,6 +820,20 @@ try{
  assert.match(await page.innerText('#details'),/игрового времени/);
  assert.equal(await page.locator('.forgetRock').count(),1);
  assert.doesNotMatch(await page.innerText('#threats'),/Зонд/);
+ assert.deepEqual(await page.evaluate(()=>{
+  const echo=current(),stroke=c.stroke,counts=[];
+  let rings=0;
+  c.stroke=function(...args){if(this.getLineDash().join(',')==='4,5')rings++;return stroke.apply(this,args)};
+  const count=()=>{rings=0;frontier.paint();counts.push(rings>0)};
+  try{
+   fit([player,echo],10);count();
+   select(null);count();
+   select(echo);echo.speed=.03;echo.velocity={x:.03,y:0,z:0};count();
+   echo.speed=10;echo.velocity={x:-10,y:0,z:0};count();
+   echo.echo.forecast=false;count();delete echo.echo.forecast;count()
+  }finally{c.stroke=stroke}
+  return counts
+ }),[true,false,false,true,false,false]);
  await page.evaluate(()=>{scenario(5,4500);paint()});
  assert.match(await page.innerText('#guardEvents'),/восстановлен/);
  assert.equal(await page.evaluate(()=>current().id),26);

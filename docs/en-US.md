@@ -47,6 +47,8 @@ Set mode and range in your antenna's game terminal. Passive radar saves power. A
 
 Weapons and loot are identified within 1 km of the player. Active radar also identifies them within half its configured range from the antenna, with a minimum radius of 1 km. At a range of 10 km, active radar identifies targets up to 5 km from the antenna. Passive radar does not extend identification range.
 
+Select a lost ship to see its projected position. The dashed circle appears only if the ship had power and was moving at least 0.1 m/s when last seen. Grids with five blocks or fewer leave no lost contact. Confirmed destruction removes the marker.
+
 - Antenna only · Passive radar · Active radar · Electronic warfare
 - Enable broadcasting
 - **Admin** → **Settings** → **Require radio link**

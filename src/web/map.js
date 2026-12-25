@@ -921,7 +921,7 @@ function showInfo(){
    line(loc('Давность'),fmt(b.echo.ageMs/60000,1)+loc(' мин игрового времени'));
    note(b.echo.sources.join(' · ')+(b.echo.delayed?loc(' · получено с задержкой'):''));
    if(b.echo.pinned)note(loc('Закреплено тегом'));
-   note(loc('GPS указывает последнее подтверждённое положение. Пунктир — прогноз без учёта манёвров.'));
+   if(frontier.movingEcho(b))note(loc('GPS указывает последнее подтверждённое положение. Пунктир — прогноз без учёта манёвров.'));
    archiveButton(box,b)
   }
   if(canInspect(b)){

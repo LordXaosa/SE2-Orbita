@@ -47,6 +47,8 @@ Réglez le mode et la portée dans le terminal de l’antenne. Le radar passif �
 
 Les armes et le butin sont identifiables à 1 km ou moins du joueur. Le radar actif les identifie aussi autour de l’antenne dans un rayon égal à la moitié de la portée réglée, avec un minimum de 1 km. Un radar actif réglé sur 10 km identifie les cibles jusqu’à 5 km de l’antenne. Le radar passif n’étend pas la portée d’identification.
 
+Sélectionnez un vaisseau perdu pour voir sa position estimée. Le cercle en pointillés apparaît uniquement si le vaisseau était alimenté et se déplaçait à au moins 0,1 m/s au dernier contact. Les constructions de cinq blocs ou moins ne sont pas conservées après perte du contact. La destruction confirmée efface le repère.
+
 - Antenne seule · Radar passif · Radar actif · Guerre électronique
 - Activer la diffusion
 - **Admin** → **Paramètres** → **Exiger une liaison radio**

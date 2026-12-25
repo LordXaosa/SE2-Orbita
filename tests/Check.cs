@@ -622,13 +622,13 @@ class Runner{
   void End(object book=null)=>Call(log,"Finish",result,100,links,archive,book);
   object Ship(string track,string kind,int blocks,double speed)=>Read("Body",new{Kind=kind,Name="Same",Track=track,Blocks=blocks,Speed=speed,X=123.25,Y=234,Z=35,Armed=true,Loot=true});
   var hit=Read("Sighting",new{Time=10000,Sources=new[]{"A"},Close=false});
-  void See(object b)=>Call(log,"Record",b,hit,hit,links);
+  void See(object b)=>Call(log,"Record",b,hit,hit,links,true);
   var ship=Ship("gridid:1","ship",200,20);
   var baseGrid=Ship("gridid:2","building",200,0);
   Begin(0,10000);See(ship);See(baseGrid);See(Ship("gridid:3","ship",1,0));See(Ship("gridid:4","ship",50,0));End();
   if(result.Count!=0)throw new Exception("Live duplicate");
   Begin(0,999999);End();
-  if(result.Count!=4)throw new Exception("Contacts aged on pause");
+  if(result.Count!=3)throw new Exception("Small debris archived or contacts aged on pause");
   foreach(var item in result){
    if(T("Body").GetProperty("Armed").GetValue(item)!=null||T("Body").GetProperty("Loot").GetValue(item)!=null)
     throw new Exception("Unknown equipment retained");
@@ -637,7 +637,7 @@ class Runner{
   Begin(1800000,1000001);End();if(result.Count!=2)throw new Exception("Moving expiry");
   Begin(86400000,1000002);End();if(result.Count!=1)throw new Exception("Stationary expiry");
   Begin(86400001,1000003);See(baseGrid);End();if(result.Count!=0)throw new Exception("Reacquisition");
-  var station=Read("Body",new{Track="gridid:7",Kind="ship",Blocks=5,Speed=0,Name="Post"});
+  var station=Read("Body",new{Track="gridid:7",Kind="ship",Blocks=6,Speed=0,Name="Post"});
   Begin(86400002,1000004);See(baseGrid);See(station);End();
   var pinned=JsonSerializer.Deserialize("{\"Entries\":{\"gridid:7\":{\"Tags\":[\"a\"]}}}",T("Notebook"));
   Begin(87400002,1000005);See(baseGrid);End(pinned);if(result.Count!=1)throw new Exception("Pin expiry");
@@ -645,13 +645,82 @@ class Runner{
   Call(links,"Build",true,null,0d,0d,0d,0);
   var owners=(System.Collections.IDictionary)T("RadioLinks").GetField("Owner",flags).GetValue(links);
   owners["A"]=9;Call(log,"Grid",9,90,"Post",null);
-  Call(log,"Record",ship,hit,null,links);End(pinned);
+  Call(log,"Record",ship,hit,null,links,true);End(pinned);
   if(result.Count!=1)throw new Exception("Radio leak");
   Begin(87410003,1000007);See(baseGrid);Call(log,"Grid",9,90,"Post",null);Call(links,"Build",true,null,0d,0d,0d,9);End(pinned);
   var delayed=result.Cast<object>().Single(b=>(string)T("Body").GetProperty("Track").GetValue(b)=="gridid:1");
   var echo=T("Body").GetProperty("Echo").GetValue(delayed);
   if(!(bool)T("Echo").GetProperty("Delayed").GetValue(echo)||(long)T("Echo").GetProperty("AgeMs").GetValue(echo)!=10000)
     throw new Exception("Delayed timestamp");
+  Begin(87410004,1000008);
+  See(Ship("gridid:1","ship",5,0));See(Ship("gridid:2","building",0,0));
+  Call(log,"Retire","gridid:7");End(pinned);
+  Begin(87410005,1000009);End(pinned);
+  if(result.Count!=0)throw new Exception("Shrinking, empty or destroyed pinned grid retained");
+  Begin(87410006,1000010);Call(links,"Build",true,null,0d,0d,0d,0);
+  owners["A"]=9;Call(log,"Grid",9,90,"Post",null);
+  Call(log,"Record",ship,hit,null,links,true);Call(log,"Record",Ship("gridid:8","ship",5,1),hit,null,links,true);
+  Call(log,"Retire","gridid:1");See(station);End();
+  Begin(87410007,1000011);Call(log,"Grid",9,90,"Post",null);Call(links,"Build",true,null,0d,0d,0d,9);End();
+  if(result.Count!=1||(string)T("Body").GetProperty("Track").GetValue(result[0])!="gridid:7")
+    throw new Exception("Delayed report resurrected destroyed grid or removed unrelated contact");
+  Console.WriteLine("Contacts: 0-5 blocks excluded, 6 retained, pinned and delayed destruction OK");
+  Begin(87410008,1000012);
+  See(ship);Call(log,"Record",Ship("gridid:11","ship",20,30),hit,hit,links,false);End();
+  Begin(87410009,1000013);End();
+  bool Forecast(string key){
+    var item=result.Cast<object>().Single(x=>(string)T("Body").GetProperty("Track").GetValue(x)==key);
+    return (bool)T("Echo").GetProperty("Forecast").GetValue(T("Body").GetProperty("Echo").GetValue(item));
+  }
+  if(!Forecast("gridid:1")||Forecast("gridid:11")||Forecast("gridid:7"))throw new Exception("Unpowered drift or stationary forecast");
+  Begin(87410010,1000014);Call(log,"Record",ship,hit,hit,links,false);End();
+  Begin(87410011,1000015);End();
+  if(Forecast("gridid:1"))throw new Exception("Outdated power sample");
+  Console.WriteLine("Contacts: powered motion, unpowered drift, power loss and stopped ship OK");
+  // Finish reading the archive after a destruction callback, before the next sweep.
+  var rows=JsonSerializer.Deserialize(JsonSerializer.Serialize(new[]{
+    new{Target=ship,At=1,Stamp=1,Outbox=(int?)null},
+    new{Target=ship,At=1,Stamp=1,Outbox=(int?)90},
+    new{Target=Ship("gridid:9","building",5,0),At=1,Stamp=1,Outbox=(int?)null},
+    new{Target=Ship("gridid:10","ship",1,0),At=1,Stamp=1,Outbox=(int?)90},
+    new{Target=baseGrid,At=1,Stamp=1,Outbox=(int?)null}
+  }),T("Report").MakeArrayType());
+  log=Make("ContactLog");
+  T("ContactLog").GetField("loading",flags).SetValue(log,
+    typeof(Task).GetMethod("FromResult").MakeGenericMethod(rows.GetType()).Invoke(null,new[]{rows}));
+  Call(log,"Retire","gridid:1");Begin(100,100);End();
+  if(result.Count!=1||(string)T("Body").GetProperty("Track").GetValue(result[0])!="gridid:2"||
+     ((System.Collections.IDictionary)T("ContactLog").GetField("pending",flags).GetValue(log)).Count!=0)
+    throw new Exception("Archive load restored a destroyed grid or old fragments");
+  Console.WriteLine("Contacts: asynchronous reload, legacy fragments and queued reports OK");
+  var sim=Assembly.Load("Game2.Simulation");
+  var gridType=sim.GetType("Keen.Game2.Simulation.WorldObjects.CubeGrids.CubeGridComponent",true);
+  var grid=RuntimeHelpers.GetUninitializedObject(gridType);
+  var sessionType=Assembly.Load("VRage.Core.Game").GetType("Keen.VRage.Core.Game.Systems.Session",true);
+  var session=RuntimeHelpers.GetUninitializedObject(sessionType);
+  var queue=new System.Collections.Concurrent.ConcurrentQueue<string>();
+  var lifetime=Make("GridLifetime",session,grid,"gridid:89",queue);
+  var eventType=gridType.GetNestedType("BlocksChangedArgs",flags);
+  void Changed(bool all){
+    var change=Activator.CreateInstance(eventType);
+    eventType.GetField("AllBlocksRemoved",flags).SetValue(change,all);
+    Call(lifetime,"BlocksChanged",null,change);
+  }
+  Changed(true); // session unloading
+  var token=sessionType.GetField("_lifetime",flags);
+  token.SetValue(session,RuntimeHelpers.GetUninitializedObject(token.FieldType));
+  Changed(false);
+  gridType.GetField("GridClosing",flags).SetValue(grid,true);Changed(true);
+  gridType.GetField("GridClosing",flags).SetValue(grid,false);
+  if(!queue.IsEmpty)throw new Exception("Partial change or session unload reported as destruction");
+  Changed(true);Changed(true);
+  if(!queue.TryDequeue(out string retired)||retired!="gridid:89"||!queue.IsEmpty)throw new Exception("Last block removal");
+  Call(Make("GridLifetime",session,grid,"gridid:90",queue),"DestroyedGrid",new object[]{null});
+  if(!queue.TryDequeue(out retired)||retired!="gridid:90")throw new Exception("Explosion");
+  Call(grid,"SetRemovedByManagedArea");
+  Call(Make("GridLifetime",session,grid,"gridid:91",queue),"DestroyedGrid",new object[]{null});
+  if(!queue.IsEmpty)throw new Exception("Managed area unload");
+  Console.WriteLine("Grid lifetime callbacks: last block, explosion, unloading, partial changes and duplicate signals OK");
   var inside=T("FieldSurvey").GetMethod("Inside",flags);
   bool Inside(int x,double radius)=>(bool)inside.Invoke(null,new object[]{new Vector3I(x,0,0),16d,1d,radius});
   if(!Inside(0,16)||Inside(8,16)||Inside(0,14))throw new Exception("Cell clipping");

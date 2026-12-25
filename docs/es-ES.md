@@ -47,6 +47,8 @@ Ajusta el modo y el alcance desde el terminal de la antena. El radar pasivo ahor
 
 Las armas y el botín se identifican a 1 km o menos del jugador. El radar activo también los identifica alrededor de la antena en un radio igual a la mitad del alcance configurado, con un mínimo de 1 km. Con un alcance de 10 km, el radar activo identifica objetivos hasta a 5 km de la antena. El radar pasivo no amplía el alcance de identificación.
 
+Selecciona una nave perdida para ver su posición estimada. El círculo discontinuo solo aparece si tenía energía y se movía al menos a 0,1 m/s en el último contacto. Las estructuras de cinco bloques o menos no se guardan al perder el contacto. El marcador desaparece al confirmarse la destrucción.
+
 - Solo antena · Radar pasivo · Radar activo · Guerra electrónica
 - Activar transmisión
 - **Admin** → **Ajustes** → **Exigir enlace de radio**

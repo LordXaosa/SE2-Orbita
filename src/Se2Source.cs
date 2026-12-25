@@ -51,7 +51,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
     AsteroidArchive history=>admin?extended:ordinary;
     readonly SurveyQueue surveys=new();
     AntennaController antennas;
-    public void Dispose(){antennas?.Stop();contacts.Reset(true);surveys.Reset(history);ordinary.Finish();extended.Finish();}
+    public void Dispose(){antennas?.Stop();StopWatching();contacts.Reset(true);surveys.Reset(history);ordinary.Finish();extended.Finish();}
     readonly GridIndex index=new();
     // The client holds the atmosphere, the server supplies the map body.
     // Different replicas share the generator name and planetary centre.
@@ -63,6 +63,17 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
     IdentityId local;
     bool gpsReady;
     readonly Dictionary<Entity,int> ids=new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<Entity,GridLifetime> watches=new(ReferenceEqualityComparer.Instance);
+    System.Collections.Concurrent.ConcurrentQueue<string> retired=new();
+    void Unwatch(Entity e){
+        if(!watches.Remove(e,out var watch))return;
+        try{watch.Detach(e);}catch(Exception ex){Warn("Grid signal detach",ex);}
+    }
+    void StopWatching(){
+        foreach(var e in watches.Keys)Unwatch(e);
+        while(retired.TryDequeue(out var track))contacts.Retire(track);
+        retired=new();
+    }
     readonly HashSet<string> errors=new();
     int serial=1, focus;
     long gridVersion;
@@ -86,6 +97,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
     }
     public void Reset(){
         antennas?.Stop();antennas=null;
+        StopWatching();
         planetLooks.Clear();
         sessionKey=Guid.NewGuid().ToString("N");
         warehouse=new();
@@ -136,6 +148,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
             MapPlugin.Log("Session attached ("+(current==client?"client":"local server")+")");
         }
         var mode=access.Mode;
+        while(retired.TryDequeue(out var track)){contacts.Retire(track);next=0;}
         bool full=mode is {Allowed:true,Admin:true};
         if(linked!=mode.Linked){linked=mode.Linked;next=0;}
         if(admin!=full){
@@ -304,7 +317,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
         history.Begin();surveys.Begin(history,limits);
         try{game=(long)(session.TryGet<GameTimeSessionComponent>()?.FrameTime.TotalMilliseconds??game);}
         catch(Exception ex){Warn("Simulation time",ex);}
-        if(!admin)contacts.Begin(history.WorldKey,game,timestamp);
+        contacts.Begin(history.WorldKey,game,timestamp);
         surveys.Sensors=admin?null:Working;
         Dictionary<int,SensorView[]> detectors=null;
         SensorView[] eyes=[];
@@ -374,6 +387,17 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
             if(component is CubeGridComponent g){
                 int gid=GridHelper.GetGridId(g.Entity.Data);
                 string track=gid>=0?"gridid:"+gid:null;
+                if(access.Mode.Allowed&&track!=null){
+                    if(watches.TryGetValue(entity,out var watch)&&watch.Track!=track){Unwatch(entity);watch=null;}
+                    if(watch?.Destroyed==true||blocks==0){
+                        if(!g.RemovedByManagedArea&&!g.GridClosing)contacts.Retire(track);
+                        return;
+                    }
+                    if(watch==null){
+                        watches[entity]=watch=new(session,g,track,retired);
+                        try{watch.Attach(entity);}catch(Exception ex){Warn("Grid signals",ex);}
+                    }
+                }
                 body=body with {Key=track??JournalKeys.Grid(gridName),Track=track};
                 try{body=index.Describe(body,g);}catch(Exception ex){Warn("Grid motion",ex);body=body with {Kind="grid"};}
                 if(ReferenceEquals(entity,pilotedGrid))body=body with {Piloted=true};
@@ -394,7 +418,12 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
                 }else{
                     var raw=network.Observe(id,body.X,body.Y,body.Z,signature,Distance(point),noise);
                     sight=receiver.Receive(raw);
-                    if(!admin)contacts.Record(body,raw,sight,links);
+                    if(!admin&&raw!=null){
+                        bool powered=false;
+                        if(ContactLog.Moving(body))try{powered=ShipProbe.Powered(g);}
+                        catch(Exception ex){Warn("Contact power",ex);}
+                        contacts.Record(body,raw,sight,links,powered);
+                    }
                     if(!admin&&sight==null&&!body.Piloted)return;
                     body=body with {Contact=sight};
                     if(!admin&&sight?.Identified!=true)body=body with {Armed=null,Loot=null};
@@ -469,6 +498,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
                 Add(e,"ship",name,e.Data.GetWorldTransform().Position,0,grid.CubeBlockStorage.CubeBlockCount,grid);
             }catch(Exception ex){omitted++;Warn("Grid",ex);}
         }
+        foreach(var e in watches.Keys)if(!seen.Contains(e))Unwatch(e);
         index.Finish();
         void Voxel(Entity e){
             if(seen.Contains(e))return;
@@ -544,6 +574,7 @@ internal sealed class Se2Source(MapAccess access) : IWorldSource,IDisposable
         surveys.End();
         antennas?.Publish(network.Counts());
         if(!admin&&local.IsValid())contacts.Finish(list,ref serial,links,history,access.Book);
+        else contacts.SaveChanges();
         if(!passive)access.Removals.Take(r=>{
             if(!admin&&r.Matches(sessionKey,history.WorldKey)&&list.Any(b=>b.Id==r.Id&&b.Echo!=null&&b.LastSeen==r.LastSeen)){
                 list.RemoveAll(b=>b.Id==r.Id);

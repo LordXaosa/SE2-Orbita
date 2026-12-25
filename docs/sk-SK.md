@@ -47,6 +47,8 @@ Režim a dosah nastavte v termináli antény. Pasívny radar šetrí energiu, ak
 
 Zbrane a korisť možno rozpoznať do 1 km od hráča. Aktívny radar ich rozpozná aj do polovice nastaveného dosahu od antény, najmenej však do 1 km. Pri dosahu 10 km rozpozná aktívny radar ciele do 5 km od antény. Pasívny radar dosah rozpoznania nezvyšuje.
 
+Vyberte stratenú loď a zobrazte odhad jej polohy. Prerušovaná kružnica sa zobrazí iba vtedy, ak mala loď pri poslednom kontakte napájanie a pohybovala sa rýchlosťou aspoň 0,1 m/s. Konštrukcie s najviac piatimi blokmi sa po strate kontaktu neukladajú. Po potvrdení zničenia značka zmizne.
+
 - Iba anténa · Pasívny radar · Aktívny radar · Elektronický boj
 - Povoliť vysielanie
 - **Správca** → **Nastavenia** → **Vyžadovať rádiové spojenie**
